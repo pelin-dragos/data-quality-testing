@@ -127,8 +127,10 @@ DATA_DEFECTS = (
     DataDefect("D06", "An order predates the signup", rules("DQ-07"), order_before_signup),
     DataDefect("D07", "Two customers share an e-mail", rules("DQ-11"), shared_email),
     DataDefect("D08", "A line is not at list price", rules("DQ-10"), line_price_not_list_price),
-    DataDefect("D09", "An order names an unknown customer", rules("DQ-08"), unknown_customer),
-    DataDefect("D10", "An order has an unknown status", rules("DQ-08"), unknown_status),
+    DataDefect(
+        "D09", "An order names an unknown customer", rules("DQ-08", "DQ-13"), unknown_customer
+    ),
+    DataDefect("D10", "An order has an unknown status", rules("DQ-08", "DQ-13"), unknown_status),
     DataDefect(
         "D11",
         "One price in twenty uses a decimal comma",
@@ -145,7 +147,7 @@ DATA_DEFECTS = (
         "D13", "The last 25 orders are never delivered", rules(), last_orders_never_delivered
     ),
     DataDefect("D14", "A wrong but valid country code", rules(), wrong_but_valid_country),
-    DataDefect("D15", "An order is dated in the year 2099", rules(), order_in_the_future),
+    DataDefect("D15", "An order is dated in the year 2099", rules("DQ-12"), order_in_the_future),
 )
 
 CODE_DEFECTS = (

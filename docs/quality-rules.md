@@ -24,6 +24,8 @@ A test passes when its query returns no rows.
 | DQ-09 | At most 1% of a table's raw rows are rejected | completeness | error | data engineer | Many rejects mean a broken delivery, not bad rows | `dq_09_rejected_share` |
 | DQ-10 | A line is sold at the product's list price | consistency | warn | catalogue manager | Discounts and price changes happen, but should be visible | `dq_10_line_price_differs_from_list` |
 | DQ-11 | Two customers do not share an e-mail address | uniqueness | warn | customer service | Probably one person registered twice | `dq_11_shared_email` |
+| DQ-12 | No order is dated after the day its file was loaded | validity | error | sales operations | A future date is a wrong date and distorts period reports | `dq_12_order_not_in_the_future` |
+| DQ-13 | No row is refused for an unknown customer, order or product | referential integrity | error | data engineer | The sale is missing from the marts, also when the referenced row was itself refused | `dq_13_unknown_reference` |
 
 ## Reconciliation
 

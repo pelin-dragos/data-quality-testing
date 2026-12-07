@@ -8,6 +8,7 @@ sources:
       - name: products
       - name: orders
       - name: order_lines
+      - name: load_batches
 
 models:
   - name: stg_customers
