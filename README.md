@@ -3,7 +3,7 @@
 Data and ETL quality testing of a small shop pipeline on PostgreSQL, with dbt and pytest.
 All data is synthetic.
 
-**Status:** stage 4 of 7 (quality rules and reconciliation, see [docs/quality-rules.md](docs/quality-rules.md)). Planted defects come next.
+**Status:** stage 5 of 7 (quality rules in [docs/quality-rules.md](docs/quality-rules.md), planted defects in [docs/defect-catalogue.md](docs/defect-catalogue.md)). CI comes next.
 
 ## Run
 
@@ -16,7 +16,7 @@ uv run python scripts/pipeline.py
 It starts PostgreSQL on `127.0.0.1:15432`, generates synthetic data (seeded, 10,000 orders), loads
 it, runs `dbt build`, and writes one Allure result per data test and per source file to `reports/allure-results`.
 Use `--source DIR` to load your own `customers.csv`, `products.csv`, `orders.csv` and
-`order_lines.csv`. Remove the database with `uv run python scripts/pipeline.py down`.
+`order_lines.csv`, or `--defect D03` to plant a defect (this empties the database first). Remove the database with `uv run python scripts/pipeline.py down`.
 
 ## Layers
 
@@ -44,7 +44,8 @@ uv run ruff check
 uv run ruff format --check
 uv run mypy
 docker compose up --detach --wait
-uv run pytest tests/unit tests/integration --cov   # coverage gate, 95%
+uv run pytest tests/unit tests/integration -m "not defects" --cov   # coverage gate, 95%
+uv run pytest -m defects tests/integration   # planted defects, several minutes
 ```
 
 ## Tooling note

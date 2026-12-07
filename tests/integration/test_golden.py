@@ -24,10 +24,15 @@ def test_every_mart_has_an_expected_result() -> None:
     assert marts == EXPECTED
 
 
-@pytest.mark.parametrize("table", EXPECTED)
-def test_mart_matches_expected(built: Warehouse, table: str) -> None:
+def actual_and_expected(db: Warehouse, table: str) -> tuple[list[list[str]], list[list[str]]]:
     with (GOLDEN / "expected" / f"{table}.csv").open(newline="", encoding="utf-8") as handle:
         header, *expected = list(csv.reader(handle))
     columns = ", ".join(header)
-    actual = built.query(f"select {columns} from marts.{table} order by {columns}")
-    assert [[str(value) for value in row] for row in actual] == sorted(expected)
+    actual = db.query(f"select {columns} from marts.{table} order by {columns}")
+    return [[str(value) for value in row] for row in actual], sorted(expected)
+
+
+@pytest.mark.parametrize("table", EXPECTED)
+def test_mart_matches_expected(built: Warehouse, table: str) -> None:
+    actual, expected = actual_and_expected(built, table)
+    assert actual == expected

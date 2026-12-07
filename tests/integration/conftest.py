@@ -31,9 +31,11 @@ class Warehouse:
         with psycopg.connect(conninfo(self.name)) as connection:
             return connection.execute(statement).fetchall()
 
-    def dbt(self, command: str, *arguments: str) -> subprocess.CompletedProcess[str]:
+    def dbt(
+        self, command: str, *arguments: str, project: str = "dbt"
+    ) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
-            ["dbt", command, "--project-dir", "dbt", "--profiles-dir", "dbt",
+            ["dbt", command, "--project-dir", project, "--profiles-dir", project,
              "--target-path", str(self.target), "--log-path", str(self.target / "logs"),
              *arguments],
             cwd=ROOT,

@@ -27,6 +27,7 @@ build-backend = "uv_build"
 [tool.pytest.ini_options]
 testpaths = ["tests/unit"]
 addopts = "-ra --strict-markers --strict-config"
+markers = ["defects: proof that planted defects are detected (slow)"]
 
 [tool.ruff]
 line-length = 100
