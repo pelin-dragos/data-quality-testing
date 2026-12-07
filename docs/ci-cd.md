@@ -32,5 +32,5 @@ or runner image update, and checks that the date rules still hold on a new day.
 ## Merge protection
 
 `.github/rulesets/protect-main.json` requires a pull request, a linear history and the five
-checks above (not the publish job). A ruleset file does nothing by itself: it has to be imported
-in the repository settings after the repository exists.
+checks above (not the publish job). A ruleset file does nothing by itself: it was applied to the
+repository through the GitHub API on 2026-12-07, and a change to the file must be applied again.

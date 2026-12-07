@@ -1,9 +1,13 @@
 # data-quality-testing
 
+[![CI](https://github.com/pelin-dragos/data-quality-testing/actions/workflows/ci.yml/badge.svg)](https://github.com/pelin-dragos/data-quality-testing/actions/workflows/ci.yml)
+
+**Reports:** [test results](https://pelin-dragos.github.io/data-quality-testing/) · [data lineage](https://pelin-dragos.github.io/data-quality-testing/dbt/)
+
 Data and ETL quality testing of a small shop pipeline on PostgreSQL, with dbt and pytest.
 All data is synthetic.
 
-**Status:** stage 6 of 7 (CI/CD, see [docs/ci-cd.md](docs/ci-cd.md); not yet run on GitHub). Rules: [docs/quality-rules.md](docs/quality-rules.md). Planted defects: [docs/defect-catalogue.md](docs/defect-catalogue.md).
+**Status:** stage 6 of 7 (CI/CD, see [docs/ci-cd.md](docs/ci-cd.md)). Rules: [docs/quality-rules.md](docs/quality-rules.md). Planted defects: [docs/defect-catalogue.md](docs/defect-catalogue.md).
 
 ## Run
 
