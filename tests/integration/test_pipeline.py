@@ -28,7 +28,7 @@ def query(statement: str) -> list[tuple[Any, ...]]:
 
 def transform(target: Path) -> None:
     subprocess.run(
-        ["dbt", "build", "--project-dir", "dbt", "--profiles-dir", "dbt",
+        ["dbt", "run", "--project-dir", "dbt", "--profiles-dir", "dbt",
          "--target-path", str(target), "--log-path", str(target / "logs")],
         cwd=ROOT,
         env={**os.environ, "DB_NAME": DATABASE},

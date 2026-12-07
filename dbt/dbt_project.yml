@@ -3,6 +3,7 @@ version: "1.0.0"
 profile: shop
 model-paths: ["models"]
 macro-paths: ["macros"]
+test-paths: ["tests"]
 
 flags:
   send_anonymous_usage_stats: false

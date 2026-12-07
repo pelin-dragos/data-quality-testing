@@ -3,7 +3,7 @@
 Data and ETL quality testing of a small shop pipeline on PostgreSQL, with dbt and pytest.
 All data is synthetic.
 
-**Status:** stage 2 of 7 (data and pipeline). Quality rules and reconciliation come next.
+**Status:** stage 3 of 7 (data quality rules, see [docs/quality-rules.md](docs/quality-rules.md)). Reconciliation comes next.
 
 ## Run
 

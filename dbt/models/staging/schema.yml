@@ -20,8 +20,14 @@ models:
           - not_null
   - name: stg_products
     description: Current valid version of each product.
+    columns:
+      - name: product_id
+        data_tests: [unique, not_null]
   - name: stg_orders
     description: Current valid version of each order, for a known customer.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
   - name: stg_order_lines
     description: Current valid version of each order line, for a known order and product.
   - name: rejects

@@ -19,6 +19,8 @@ def pytest_generate_tests(metafunc: pytest.Metafunc) -> None:
 def test_dbt_data_test(result: DbtTestResult) -> None:
     allure.attach(result.compiled_sql, "compiled SQL", allure.attachment_type.TEXT)
     if result.status == "warn":
+        # pytest has no "warning" outcome; the tag makes the case findable in the report.
+        allure.dynamic.tag("dbt-warn")  # type: ignore[no-untyped-call]
         warnings.warn(f"{result.unique_id}: {result.message}", stacklevel=1)
         return
     # "skipped" and "error" fail too: a rule that did not run has not passed.
