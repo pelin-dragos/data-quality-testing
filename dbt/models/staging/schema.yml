@@ -1,0 +1,17 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    tables:
+      - name: customers
+
+models:
+  - name: stg_customers
+    description: Typed and trimmed customers, one row per customer.
+    columns:
+      - name: customer_id
+        description: Natural key from the source system.
+        data_tests:
+          - unique
+          - not_null

@@ -1,0 +1,12 @@
+shop:
+  target: local
+  outputs:
+    local:
+      type: postgres
+      host: 127.0.0.1
+      port: "{{ env_var('DB_PORT', '15432') | as_number }}"
+      user: shop
+      password: "{{ env_var('DB_PASSWORD', 'local-only-password') }}"
+      dbname: shop
+      schema: staging
+      threads: 4

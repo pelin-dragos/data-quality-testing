@@ -1,0 +1,6 @@
+customer_id,full_name,email,country,created_at
+C001,Ada Example,ada@example.com,RO,2026-01-15
+C002,Bruno Sample,bruno@example.com,DE,2026-02-03
+C003,Carmen Test,carmen@example.com,RO,2026-02-20
+C004,Dan Placeholder,dan@example.com,FR,2026-03-11
+C005,Elena Fixture,elena@example.com,IT,2026-04-02
