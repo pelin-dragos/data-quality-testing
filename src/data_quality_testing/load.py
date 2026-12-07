@@ -18,12 +18,25 @@ class SourceSchemaError(ValueError):
     """The source file does not have the expected columns."""
 
 
+def describe_header_change(expected: tuple[str, ...], found: tuple[str, ...]) -> str:
+    missing = [column for column in expected if column not in found]
+    unexpected = [column for column in found if column not in expected]
+    changes = []
+    if missing:
+        changes.append(f"missing columns {missing}")
+    if unexpected:
+        changes.append(f"unexpected columns {unexpected}")
+    if not changes:
+        changes.append("columns reordered or repeated")
+    return f"{', '.join(changes)} (expected {list(expected)}, found {list(found)})"
+
+
 def read_rows(path: Path, columns: tuple[str, ...]) -> list[list[str]]:
     with path.open(newline="", encoding="utf-8") as handle:
         reader = csv.reader(handle)
         header = tuple(next(reader, []))
         if header != columns:
-            raise SourceSchemaError(f"{path.name}: expected columns {columns}, found {header}")
+            raise SourceSchemaError(f"{path.name}: {describe_header_change(columns, header)}")
         rows = list(reader)
     for number, row in enumerate(rows, start=2):
         if len(row) != len(columns):

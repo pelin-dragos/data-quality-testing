@@ -39,3 +39,11 @@ select = ["E", "F", "I", "B", "UP", "SIM", "PT", "RUF"]
 python_version = "3.12"
 strict = true
 files = ["src", "tests", "scripts"]
+
+# Applies when tests run with --cov; the gate needs unit and integration tests together.
+[tool.coverage.run]
+source = ["data_quality_testing"]
+
+[tool.coverage.report]
+fail_under = 95
+show_missing = true

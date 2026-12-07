@@ -45,9 +45,8 @@ def main(arguments: list[str]) -> int:
     shutil.rmtree(ALLURE_RESULTS, ignore_errors=True)
     os.environ["DBT_PROFILES_DIR"] = str(ROOT / "dbt")
     dbt = run("dbt", "build", "--project-dir", "dbt", "--log-path", "dbt/logs")
-    report = run(
-        sys.executable, "-m", "pytest", "tests/dbt_results", f"--alluredir={ALLURE_RESULTS}"
-    )
+    os.environ["SOURCE_DIR"] = str(source)
+    report = run(sys.executable, "-m", "pytest", "tests/quality", f"--alluredir={ALLURE_RESULTS}")
     return dbt or report
 
 

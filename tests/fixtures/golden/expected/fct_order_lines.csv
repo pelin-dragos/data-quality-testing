@@ -1,0 +1,6 @@
+order_id,line_number,quantity,unit_price,line_amount
+O1,1,2,10.50,21.00
+O1,2,3,0.10,0.30
+O2,1,1,99.90,99.90
+O3,1,1,10.50,10.50
+O4,1,1,9.00,9.00

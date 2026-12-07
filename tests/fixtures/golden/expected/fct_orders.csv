@@ -1,0 +1,5 @@
+order_id,order_date,status,total_amount
+O1,2026-03-01,delivered,21.30
+O2,2026-03-01,placed,99.90
+O3,2026-03-01,cancelled,10.50
+O4,2026-03-02,shipped,9.00

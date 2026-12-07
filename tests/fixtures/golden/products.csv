@@ -1,0 +1,4 @@
+product_id,name,category,unit_price
+P1,Hammer,Hand Tools,10.50
+P2,Screws,fasteners,0.10
+P3,Drill,power tools,99.9
