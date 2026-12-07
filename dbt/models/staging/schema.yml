@@ -5,13 +5,24 @@ sources:
     schema: raw
     tables:
       - name: customers
+      - name: products
+      - name: orders
+      - name: order_lines
 
 models:
   - name: stg_customers
-    description: Typed and trimmed customers, one row per customer.
+    description: Current valid version of each customer.
     columns:
       - name: customer_id
         description: Natural key from the source system.
         data_tests:
           - unique
           - not_null
+  - name: stg_products
+    description: Current valid version of each product.
+  - name: stg_orders
+    description: Current valid version of each order, for a known customer.
+  - name: stg_order_lines
+    description: Current valid version of each order line, for a known order and product.
+  - name: rejects
+    description: Every raw row that was refused, with the reason and the row as delivered.

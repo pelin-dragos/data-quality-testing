@@ -1,0 +1,4 @@
+product_id,name,category,unit_price
+P1,Hammer,hand tools,10.50
+P2,Broken price,paint,-3.00
+P3,Not a number,paint,NaN

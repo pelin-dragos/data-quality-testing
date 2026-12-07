@@ -7,6 +7,6 @@ shop:
       port: "{{ env_var('DB_PORT', '15432') | as_number }}"
       user: shop
       password: "{{ env_var('DB_PASSWORD', 'local-only-password') }}"
-      dbname: shop
+      dbname: "{{ env_var('DB_NAME', 'shop') }}"
       schema: staging
       threads: 4

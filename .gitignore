@@ -19,3 +19,6 @@ dbt/logs/
 logs/
 reports/
 .user.yml
+
+# Generated source files (rebuilt from the seed)
+data/

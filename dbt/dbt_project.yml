@@ -2,6 +2,7 @@ name: shop
 version: "1.0.0"
 profile: shop
 model-paths: ["models"]
+macro-paths: ["macros"]
 
 flags:
   send_anonymous_usage_stats: false
@@ -9,4 +10,8 @@ flags:
 models:
   shop:
     staging:
+      +schema: staging
       +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table

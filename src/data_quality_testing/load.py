@@ -1,12 +1,17 @@
-"""Load source files into the raw schema, unchanged: every column is text, nothing is rejected."""
+"""Load source files into the raw schema, unchanged: every column is text, nothing is rejected.
+
+Each delivered file is one load batch, identified by its content. Delivering the same file again
+changes nothing; a file with new content is appended next to the earlier ones.
+"""
 
 import csv
+import hashlib
 from pathlib import Path
 
 import psycopg
 from psycopg import sql
 
-CUSTOMER_COLUMNS = ("customer_id", "full_name", "email", "country", "created_at")
+from data_quality_testing.tables import TABLES
 
 
 class SourceSchemaError(ValueError):
@@ -26,20 +31,56 @@ def read_rows(path: Path, columns: tuple[str, ...]) -> list[list[str]]:
     return rows
 
 
-def load_table(conninfo: str, table: str, path: Path, columns: tuple[str, ...]) -> int:
-    """Replace the content of raw.<table> with the file, in one transaction. Returns row count."""
-    rows = read_rows(path, columns)
-    name = sql.Identifier("raw", table)
-    fields = sql.SQL(", ").join(map(sql.Identifier, columns))
-    definitions = sql.SQL(", ").join(
-        sql.SQL("{} text").format(sql.Identifier(column)) for column in columns
+def create_raw_tables(cursor: psycopg.Cursor) -> None:
+    cursor.execute("create schema if not exists raw")
+    cursor.execute(
+        """
+        create table if not exists raw.load_batches (
+            batch_id bigint generated always as identity primary key,
+            table_name text not null,
+            file_sha256 text not null,
+            row_count integer not null,
+            loaded_at timestamptz not null default now(),
+            unique (table_name, file_sha256)
+        )
+        """
     )
-    with psycopg.connect(conninfo) as connection, connection.cursor() as cursor:
-        cursor.execute("create schema if not exists raw")
-        cursor.execute(sql.SQL("create table if not exists {} ({})").format(name, definitions))
-        # Truncate instead of drop: staging views depend on the table.
-        cursor.execute(sql.SQL("truncate {}").format(name))
-        with cursor.copy(sql.SQL("copy {} ({}) from stdin").format(name, fields)) as copy:
-            for row in rows:
-                copy.write_row(row)
+    for table, columns in TABLES.items():
+        definitions = sql.SQL(", ").join(
+            sql.SQL("{} text").format(sql.Identifier(column)) for column in columns
+        )
+        cursor.execute(
+            sql.SQL(
+                "create table if not exists {} ("
+                "_batch_id bigint not null references raw.load_batches, "
+                "_row_number integer not null, {})"
+            ).format(sql.Identifier("raw", table), definitions)
+        )
+
+
+def load_file(cursor: psycopg.Cursor, table: str, path: Path) -> int:
+    """Append one file as a new batch. Returns the rows added, 0 for a file already loaded."""
+    columns = TABLES[table]
+    rows = read_rows(path, columns)
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    cursor.execute(
+        "insert into raw.load_batches (table_name, file_sha256, row_count) values (%s, %s, %s) "
+        "on conflict (table_name, file_sha256) do nothing returning batch_id",
+        (table, digest, len(rows)),
+    )
+    batch = cursor.fetchone()
+    if batch is None:
+        return 0
+    fields = sql.SQL(", ").join(map(sql.Identifier, ("_batch_id", "_row_number", *columns)))
+    statement = sql.SQL("copy {} ({}) from stdin").format(sql.Identifier("raw", table), fields)
+    with cursor.copy(statement) as copy:
+        for number, row in enumerate(rows, start=1):
+            copy.write_row((batch[0], number, *row))
     return len(rows)
+
+
+def load_directory(conninfo: str, directory: Path) -> dict[str, int]:
+    """Load every table's file in one transaction: a bad file means nothing is loaded."""
+    with psycopg.connect(conninfo) as connection, connection.cursor() as cursor:
+        create_raw_tables(cursor)
+        return {table: load_file(cursor, table, directory / f"{table}.csv") for table in TABLES}

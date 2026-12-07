@@ -3,7 +3,7 @@
 Data and ETL quality testing of a small shop pipeline on PostgreSQL, with dbt and pytest.
 All data is synthetic.
 
-**Status:** stage 1 of 7 (foundation). One table is loaded and tested; the full guide comes later.
+**Status:** stage 2 of 7 (data and pipeline). Quality rules and reconciliation come next.
 
 ## Run
 
@@ -13,9 +13,28 @@ Needs Docker and [uv](https://docs.astral.sh/uv/).
 uv run python scripts/pipeline.py
 ```
 
-It starts PostgreSQL on `127.0.0.1:15432`, loads `data/customers.csv` into `raw.customers`, runs
-`dbt build`, and writes one Allure result per dbt data test to `reports/allure-results`.
-Remove the database with `uv run python scripts/pipeline.py down`.
+It starts PostgreSQL on `127.0.0.1:15432`, generates synthetic data (seeded, 10,000 orders), loads
+it, runs `dbt build`, and writes one Allure result per dbt data test to `reports/allure-results`.
+Use `--source DIR` to load your own `customers.csv`, `products.csv`, `orders.csv` and
+`order_lines.csv`. Remove the database with `uv run python scripts/pipeline.py down`.
+
+## Layers
+
+| Schema | Content |
+|---|---|
+| `raw` | rows as delivered, all text, tagged with their load batch |
+| `staging` | every raw row marked accepted, rejected or superseded; `rejects` keeps the reason |
+| `marts` | customer and product dimensions, order and order line facts, daily sales |
+
+## Loading rules
+
+- A file is one batch, identified by its content. The same content again adds nothing, even if a
+  different file was delivered in between.
+- For one key, the valid row of the newest batch wins. A broken newer row is rejected and the
+  older valid version stays.
+- Inside one file, the last row of a duplicated key wins and the others are rejected.
+- "Newest" means loaded last. An old file delivered late would win; the source has no version
+  or update time that could tell otherwise.
 
 ## Check the code
 
@@ -24,6 +43,8 @@ uv run pytest
 uv run ruff check
 uv run ruff format --check
 uv run mypy
+docker compose up --detach --wait
+uv run pytest tests/integration
 ```
 
 ## Tooling note
