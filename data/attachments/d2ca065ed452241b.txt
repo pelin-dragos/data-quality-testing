@@ -1,0 +1,50 @@
+-- REC-05: daily sales equal what the facts add up to, day by day.
+-- Written differently from the model on purpose: a shared mistake would hide itself.
+
+
+
+select problem, order_date from (
+    (select 'missing in target' as problem, e.* from ((
+    select
+        order_date,
+        count(distinct order_id) as orders,
+        coalesce(sum(quantity), 0)::bigint as units,
+        sum(total_amount) filter (where line_rank = 1) as revenue
+    from (
+        select
+            o.order_id,
+            o.order_date,
+            o.total_amount,
+            l.quantity,
+            row_number() over (partition by o.order_id order by l.line_number) as line_rank
+        from "shop"."marts"."fct_orders" as o
+        left join "shop"."marts"."fct_order_lines" as l on l.order_id = o.order_id
+        where o.status <> 'cancelled'
+    ) as sold
+    group by order_date
+) except all (
+    select order_date, orders, units::bigint, revenue from "shop"."marts"."daily_sales"
+)) as e)
+    union all
+    (select 'unexpected in target' as problem, a.* from ((
+    select order_date, orders, units::bigint, revenue from "shop"."marts"."daily_sales"
+) except all (
+    select
+        order_date,
+        count(distinct order_id) as orders,
+        coalesce(sum(quantity), 0)::bigint as units,
+        sum(total_amount) filter (where line_rank = 1) as revenue
+    from (
+        select
+            o.order_id,
+            o.order_date,
+            o.total_amount,
+            l.quantity,
+            row_number() over (partition by o.order_id order by l.line_number) as line_rank
+        from "shop"."marts"."fct_orders" as o
+        left join "shop"."marts"."fct_order_lines" as l on l.order_id = o.order_id
+        where o.status <> 'cancelled'
+    ) as sold
+    group by order_date
+)) as a)
+) as days

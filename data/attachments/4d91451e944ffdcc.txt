@@ -1,0 +1,48 @@
+-- REC-04: facts hold the same rows and values as staging, with each key pointing to the same
+-- customer or product.
+
+
+
+
+
+select 'orders' as table_name, problem, order_id
+from (
+    (select 'missing in target' as problem, e.* from ((
+    select order_id, customer_id, order_date, status, total_amount from "shop"."staging"."stg_orders"
+) except all (
+    select o.order_id, c.customer_id, o.order_date, o.status, o.total_amount
+    from "shop"."marts"."fct_orders" as o
+    left join "shop"."marts"."dim_customers" as c on c.customer_key = o.customer_key
+)) as e)
+    union all
+    (select 'unexpected in target' as problem, a.* from ((
+    select o.order_id, c.customer_id, o.order_date, o.status, o.total_amount
+    from "shop"."marts"."fct_orders" as o
+    left join "shop"."marts"."dim_customers" as c on c.customer_key = o.customer_key
+) except all (
+    select order_id, customer_id, order_date, status, total_amount from "shop"."staging"."stg_orders"
+)) as a)
+) as orders
+union all
+select 'order_lines', problem, order_id
+from (
+    (select 'missing in target' as problem, e.* from ((
+    select order_id, line_number, product_id, quantity, unit_price,
+        (quantity * unit_price)::numeric(14, 2) as line_amount
+    from "shop"."staging"."stg_order_lines"
+) except all (
+    select l.order_id, l.line_number, p.product_id, l.quantity, l.unit_price, l.line_amount
+    from "shop"."marts"."fct_order_lines" as l
+    left join "shop"."marts"."dim_products" as p on p.product_key = l.product_key
+)) as e)
+    union all
+    (select 'unexpected in target' as problem, a.* from ((
+    select l.order_id, l.line_number, p.product_id, l.quantity, l.unit_price, l.line_amount
+    from "shop"."marts"."fct_order_lines" as l
+    left join "shop"."marts"."dim_products" as p on p.product_key = l.product_key
+) except all (
+    select order_id, line_number, product_id, quantity, unit_price,
+        (quantity * unit_price)::numeric(14, 2) as line_amount
+    from "shop"."staging"."stg_order_lines"
+)) as a)
+) as order_lines

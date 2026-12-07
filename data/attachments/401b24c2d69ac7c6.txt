@@ -1,0 +1,5 @@
+-- DQ-08: any rejected row is reported.
+
+
+select table_name, batch_id, row_number, reason
+from "shop"."staging"."rejects"

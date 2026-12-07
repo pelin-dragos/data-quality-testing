@@ -1,0 +1,31 @@
+-- DQ-09: more than 1% rejected rows in a table means the delivery itself is broken.
+with delivered as (
+
+    select 'customers' as table_name, count(*) as raw_rows
+    from "shop"."raw"."customers"
+    union all
+
+    select 'products' as table_name, count(*) as raw_rows
+    from "shop"."raw"."products"
+    union all
+
+    select 'orders' as table_name, count(*) as raw_rows
+    from "shop"."raw"."orders"
+    union all
+
+    select 'order_lines' as table_name, count(*) as raw_rows
+    from "shop"."raw"."order_lines"
+    
+
+),
+
+refused as (
+    select table_name, count(*) as rejected_rows
+    from "shop"."staging"."rejects"
+    group by table_name
+)
+
+select d.table_name, r.rejected_rows, d.raw_rows
+from delivered as d
+inner join refused as r on r.table_name = d.table_name
+where r.rejected_rows > 0.01 * d.raw_rows

@@ -1,0 +1,18 @@
+-- REC-03: dimensions hold the same rows and values as staging.
+select 'customers' as table_name, problem, customer_id as key
+from (
+    
+    (select 'missing in target' as problem, e.* from ((select customer_id, full_name, email, country, created_at from "shop"."staging"."stg_customers") except all (select customer_id, full_name, email, country, created_at from "shop"."marts"."dim_customers")) as e)
+    union all
+    (select 'unexpected in target' as problem, a.* from ((select customer_id, full_name, email, country, created_at from "shop"."marts"."dim_customers") except all (select customer_id, full_name, email, country, created_at from "shop"."staging"."stg_customers")) as a)
+
+) as customers
+union all
+select 'products', problem, product_id
+from (
+    
+    (select 'missing in target' as problem, e.* from ((select product_id, name, category, unit_price from "shop"."staging"."stg_products") except all (select product_id, name, category, unit_price from "shop"."marts"."dim_products")) as e)
+    union all
+    (select 'unexpected in target' as problem, a.* from ((select product_id, name, category, unit_price from "shop"."marts"."dim_products") except all (select product_id, name, category, unit_price from "shop"."staging"."stg_products")) as a)
+
+) as products

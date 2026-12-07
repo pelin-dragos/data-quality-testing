@@ -1,0 +1,94 @@
+-- REC-02: every raw row appears exactly once in the staging classification, and every rejected
+-- row is listed in `rejects`.
+
+select 'customers' as table_name, 'lost before staging' as problem, _batch_id, _row_number
+from (
+    select _batch_id, _row_number from "shop"."raw"."customers"
+    except all
+    select _batch_id, _row_number from "shop"."staging"."int_customers_checked"
+) as lost
+union all
+select 'customers', 'added in staging', _batch_id, _row_number
+from (
+    select _batch_id, _row_number from "shop"."staging"."int_customers_checked"
+    except all
+    select _batch_id, _row_number from "shop"."raw"."customers"
+) as added
+union all
+select 'customers', 'rejected but not listed', _batch_id, _row_number
+from (
+    select _batch_id, _row_number from "shop"."staging"."int_customers_checked"
+    where row_status = 'rejected'
+    except all
+    select batch_id, row_number from "shop"."staging"."rejects" where table_name = 'customers'
+) as unlisted
+union all
+
+select 'products' as table_name, 'lost before staging' as problem, _batch_id, _row_number
+from (
+    select _batch_id, _row_number from "shop"."raw"."products"
+    except all
+    select _batch_id, _row_number from "shop"."staging"."int_products_checked"
+) as lost
+union all
+select 'products', 'added in staging', _batch_id, _row_number
+from (
+    select _batch_id, _row_number from "shop"."staging"."int_products_checked"
+    except all
+    select _batch_id, _row_number from "shop"."raw"."products"
+) as added
+union all
+select 'products', 'rejected but not listed', _batch_id, _row_number
+from (
+    select _batch_id, _row_number from "shop"."staging"."int_products_checked"
+    where row_status = 'rejected'
+    except all
+    select batch_id, row_number from "shop"."staging"."rejects" where table_name = 'products'
+) as unlisted
+union all
+
+select 'orders' as table_name, 'lost before staging' as problem, _batch_id, _row_number
+from (
+    select _batch_id, _row_number from "shop"."raw"."orders"
+    except all
+    select _batch_id, _row_number from "shop"."staging"."int_orders_checked"
+) as lost
+union all
+select 'orders', 'added in staging', _batch_id, _row_number
+from (
+    select _batch_id, _row_number from "shop"."staging"."int_orders_checked"
+    except all
+    select _batch_id, _row_number from "shop"."raw"."orders"
+) as added
+union all
+select 'orders', 'rejected but not listed', _batch_id, _row_number
+from (
+    select _batch_id, _row_number from "shop"."staging"."int_orders_checked"
+    where row_status = 'rejected'
+    except all
+    select batch_id, row_number from "shop"."staging"."rejects" where table_name = 'orders'
+) as unlisted
+union all
+
+select 'order_lines' as table_name, 'lost before staging' as problem, _batch_id, _row_number
+from (
+    select _batch_id, _row_number from "shop"."raw"."order_lines"
+    except all
+    select _batch_id, _row_number from "shop"."staging"."int_order_lines_checked"
+) as lost
+union all
+select 'order_lines', 'added in staging', _batch_id, _row_number
+from (
+    select _batch_id, _row_number from "shop"."staging"."int_order_lines_checked"
+    except all
+    select _batch_id, _row_number from "shop"."raw"."order_lines"
+) as added
+union all
+select 'order_lines', 'rejected but not listed', _batch_id, _row_number
+from (
+    select _batch_id, _row_number from "shop"."staging"."int_order_lines_checked"
+    where row_status = 'rejected'
+    except all
+    select batch_id, row_number from "shop"."staging"."rejects" where table_name = 'order_lines'
+) as unlisted
+
